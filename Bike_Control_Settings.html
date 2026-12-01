@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BikeRide 바이크 조작 설정</title>
+<style>
+:root{font-family:"Segoe UI","Malgun Gothic",sans-serif;color:#20252a;background:#ffffff;line-height:1.65}body{margin:0}main{max-width:1120px;margin:auto;padding:56px 24px 80px}header{border-bottom:1px solid #d4d7da;padding-bottom:26px;margin-bottom:34px}.eyebrow{color:#555d64;font-size:.8rem;font-weight:700;letter-spacing:.12em}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15;margin:.5rem 0}h2{font-size:1.35rem;margin:42px 0 12px}p{color:#4e555b}code{font-family:Consolas,monospace;color:#303940;font-size:.88em}table{width:100%;border-collapse:collapse;background:#f5f5f5;border-radius:10px;overflow:hidden}th,td{text-align:left;vertical-align:top;padding:14px 15px;border-bottom:1px solid #dddddd}th{font-size:.85rem;color:#30353a;background:#e9eaeb}td:nth-child(2){white-space:nowrap;font-weight:700;color:#222222}.wrap{overflow-x:auto}.note{background:#e9eaeb;border-left:3px solid #9ca3a8;padding:14px 18px;border-radius:4px;margin:25px 0;color:#31373b}.small{font-size:.9rem;color:#555d64}@media(max-width:650px){main{padding:32px 15px}th,td{padding:10px;min-width:115px}td:last-child{min-width:280px}}@media print{:root{color:#111;background:white}p,.small{color:#333}table{background:white}th{background:#eee;color:#111}td:nth-child(2),code{color:#111}.note{background:#eee;color:#111}th,td{border-color:#ccc}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">BIKERIDE · UNREAL ENGINE</div><h1>바이크 조작 설정</h1><p>BP_MotoVRPawn에 저장된 기본값과 각 변수의 역할</p></header>
+<div class="note">콘텐츠 브라우저에서 <code>BP_MotoVRPawn</code>을 열고 <strong>Class Defaults</strong>를 누른 뒤, 오른쪽 Details 검색창에서 변수 이름을 검색합니다. 값을 바꾼 뒤에는 컴파일하고 저장합니다.</div>
+<p class="small">아래 값은 확인 당시의 클래스 기본값입니다. 레벨에 배치된 인스턴스에서 별도로 설정했거나 게임 중 값이 바뀌면 실제 적용값이 달라질 수 있습니다. 역할은 변수 이름과 현재 설정을 바탕으로 설명했으며, 정확한 계산 방식은 블루프린트 그래프에서 확인해야 합니다.</p>
+<h2>기울기와 조향</h2>
+<div class="wrap"><table><thead><tr><th>변수</th><th>기본값</th><th>설명</th></tr></thead><tbody>
+<tr><td><code>Moto Max Bar Degrees</code></td><td>32°</td><td>핸들을 좌우로 돌리는 최대 각도에 사용하는 값입니다. 범위를 키우면 더 큰 핸들 입력이 가능해집니다. 실제 회전량은 속도별 배율의 영향도 받습니다.</td></tr>
+<tr><td><code>Moto Max Lean Degrees</code></td><td>21°</td><td>바이크 기울기 계산에 사용하는 최대 각도입니다. 값이 커지면 목표 기울기 범위가 커집니다.</td></tr>
+<tr><td><code>Moto Lean Travel Cm</code></td><td>20cm</td><td>몸의 좌우 이동을 기울기 입력으로 바꾸는 기준 거리입니다. 작은 값은 적은 이동에도 큰 입력이 생기기 쉽습니다.</td></tr>
+<tr><td><code>Moto Lean Deadzone Cm</code></td><td>1cm</td><td>중심 근처에서 미세한 움직임을 무시하는 범위입니다. 늘리면 흔들림을 줄일 수 있지만 반응을 시작하려면 몸을 더 움직여야 합니다.</td></tr>
+<tr><td><code>Moto Direct Until Kmh</code></td><td>12km/h</td><td>저속 직접 조향에 사용하는 속도 기준입니다. 이 값 주변에서 저속 조향과 속도에 따른 조향 처리가 연결됩니다.</td></tr>
+<tr><td><code>Moto Lean From Kmh</code></td><td>30km/h</td><td>기울기를 이용한 조향에 사용하는 속도 기준입니다. 직접 조향 기준과 함께 조향 전환에 영향을 줍니다.</td></tr>
+<tr><td><code>Moto Roll Response Hz Factor</code></td><td>6</td><td>바이크가 목표 기울기를 따라가는 반응 속도에 관련됩니다. 크게 하면 대체로 빠르게 기울고, 작게 하면 완만하게 따라갑니다.</td></tr>
+<tr><td><code>Moto Lean Turn Gain</code></td><td>3</td><td>몸 기울기에 따른 회전 효과를 조절하는 계수입니다. 키우면 같은 기울기에서 코너링이 강해지는 방향입니다.</td></tr>
+<tr><td><code>Moto High Speed Bar Assist</code></td><td>0.18</td><td>고속에서 핸들 입력을 조향에 반영하는 보조 계수입니다. 조향 배율과 함께 작용합니다.</td></tr>
+</tbody></table></div>
+<h2>속도별 핸들 반응</h2>
+<div class="wrap"><table><thead><tr><th>변수</th><th>기본값</th><th>설명</th></tr></thead><tbody>
+<tr><td><code>Moto Handle Mid Speed Kmh</code></td><td>70km/h</td><td>중간 속도에 해당하는 조향 기준점입니다.</td></tr>
+<tr><td><code>Moto Handle Mid Scale</code></td><td>0.2</td><td>중간 속도 기준에서 사용하는 핸들 입력 배율입니다. 0.2는 배율 기준으로 20%를 뜻합니다.</td></tr>
+<tr><td><code>Moto Handle Top Speed Kmh</code></td><td>200km/h</td><td>고속 핸들 반응에 사용하는 속도 기준점입니다.</td></tr>
+<tr><td><code>Moto Handle Top Scale</code></td><td>0.025</td><td>고속 기준에서 사용하는 핸들 입력 배율입니다. 다른 조향 보정도 함께 작동하므로 최종 회전량을 단독으로 나타내지는 않습니다.</td></tr>
+<tr><td><code>Moto Handle Turn Reference Kmh</code></td><td>200km/h</td><td>핸들 회전 계산에 사용되는 기준 속도입니다.</td></tr>
+<tr><td><code>Moto Handle Turn Reference Scale</code></td><td>0.3333</td><td>위 기준 속도에 대응하는 회전 기준 배율입니다. 속도별 입력 배율과 별도 변수로 계산에 사용됩니다.</td></tr>
+</tbody></table></div>
+<h2>가감속과 바이크 형상</h2>
+<div class="wrap"><table><thead><tr><th>변수</th><th>기본값</th><th>설명</th></tr></thead><tbody>
+<tr><td><code>Moto Bike Power</code></td><td>1</td><td>동력에 적용되는 배율입니다. 가속에 영향을 주며, 속도별 가속 곡선과 함께 체감이 달라집니다.</td></tr>
+<tr><td><code>Coast Deceleration</code></td><td>0.15</td><td>스로틀을 놓았을 때 자연 감속에 사용하는 값입니다. 큰 값은 더 빠른 감속을 만듭니다.</td></tr>
+<tr><td><code>Brake Deceleration</code></td><td>0.5</td><td>브레이크 입력에 따른 감속에 사용하는 값입니다. 큰 값은 제동을 더 강하게 만듭니다.</td></tr>
+<tr><td><code>Moto Wheelbase Cm</code></td><td>129.6cm</td><td>앞바퀴와 뒷바퀴 사이 거리로 쓰이는 조향 계산값입니다. 조향각과 함께 회전 특성에 영향을 줍니다.</td></tr>
+<tr><td><code>Moto Fork Rake Degrees</code></td><td>22.8°</td><td>조향축이 수직선에서 뒤로 기울어진 각도입니다. 0°는 조향축이 수직인 상태이며, 22.8°는 수직선에서 22.8° 기울어진 상태를 뜻합니다. 실제 바이크에서는 이 각도가 트레일 등 다른 차체 치수와 함께 조향 특성에 영향을 줍니다. 일반적으로 각도가 작으면 민첩한 조향, 크면 직진 안정성을 추구하는 설계 경향이 있습니다. 이 프로젝트의 실제 반응은 블루프린트의 계산 방식에 따라 달라집니다.</td></tr>
+<tr><td><code>Moto Visual Fork Scale</code></td><td>1.8</td><td>화면에 보이는 앞 포크 회전의 배율입니다. 시각적인 핸들 움직임을 조정할 때 사용합니다.</td></tr>
+</tbody></table></div>
+<div class="note">조작감을 조정할 때는 한 번에 한두 항목만 바꾸고 같은 속도와 코너에서 비교하면 변화를 더 쉽게 파악할 수 있습니다. 현재 기본값을 기억해두면 언제든 돌아갈 수 있습니다.</div>
+<p class="small">레이크 각도의 정의 참고 자료 <a href="https://www.govinfo.gov/content/pkg/GOVPUB-W-20513d3a98d86dd75483e96f2823289a/pdf/GOVPUB-W-20513d3a98d86dd75483e96f2823289a.pdf#page=42">Motorcycle Steering, 미 육군 기술 매뉴얼</a></p>
+<h2>변수값(조정할수 없음)</h2>
+<p>다음 항목은 주로 플레이 중 바이크 상태, 랩 기록, 순위 및 VR 텔레포트 상태를 저장하는 변수입니다. 항목의 세부 동작은 변수명과 기존 구성을 바탕으로 설명했습니다.</p>
+<h3>바이크 주행 상태</h3>
+<div class="wrap"><table><thead><tr><th>변수</th><th>설명</th></tr></thead><tbody>
+<tr><td><code>Moto Speed Cms</code></td><td>현재 바이크 속도를 cm/s 단위로 기록합니다. 2,000cm/s는 72km/h에 해당합니다.</td></tr>
+<tr><td><code>Moto Head Center Y</code></td><td>몸의 좌우 이동을 판단할 때 기준으로 사용하는 머리의 Y 위치입니다.</td></tr>
+<tr><td><code>Moto Calibrated</code></td><td>조작에 필요한 기준 위치와 각도의 보정 상태를 나타냅니다.</td></tr>
+<tr><td><code>Moto Left Holding</code></td><td>왼손이 핸들을 잡고 있는지 나타냅니다.</td></tr>
+<tr><td><code>Moto Right Holding</code></td><td>오른손이 핸들을 잡고 있는지 나타냅니다.</td></tr>
+<tr><td><code>Moto Neutral Bar Degrees</code></td><td>핸들의 정면 기준 각도입니다. 조향 입력을 기준 각도와 비교하는 데 사용됩니다.</td></tr>
+<tr><td><code>Moto Bank Degrees</code></td><td>현재 바이크의 좌우 기울기 각도를 기록합니다.</td></tr>
+<tr><td><code>Moto Roll Command Degrees</code></td><td>조향과 기울기 입력에서 만들어진 목표 기울기 각도입니다.</td></tr>
+</tbody></table></div>
+<h3>랩타임과 레이스 순위</h3>
+<div class="wrap"><table><thead><tr><th>변수</th><th>설명</th></tr></thead><tbody>
+<tr><td><code>Moto Lap Previous X</code></td><td>이전 위치의 X 좌표를 기록하며, 출발선 또는 특정 지점의 통과 판정에 사용됩니다.</td></tr>
+<tr><td><code>Moto Lap Started</code></td><td>현재 랩의 측정을 시작했는지 나타냅니다.</td></tr>
+<tr><td><code>Moto Lap Checkpoint Passed</code></td><td>랩 판정에 필요한 체크포인트를 통과했는지 기록합니다.</td></tr>
+<tr><td><code>Moto Lap Start Seconds</code></td><td>현재 랩이 시작된 시각을 초 단위로 기록합니다.</td></tr>
+<tr><td><code>Moto Last Lap Seconds</code></td><td>가장 최근 완료한 랩의 시간을 초 단위로 저장합니다.</td></tr>
+<tr><td><code>Moto Lap Completed</code></td><td>랩 완료 상태를 나타냅니다.</td></tr>
+<tr><td><code>Moto Lap Records</code></td><td>완료한 랩 기록을 저장하는 배열입니다.</td></tr>
+<tr><td><code>Moto Lap Count</code></td><td>레이스에서 랩 수를 관리하는 카운트입니다.</td></tr>
+<tr><td><code>Race Last Spline Distance</code></td><td>순위 계산에 사용하는 코스 스플라인상의 이전 거리를 기록합니다.</td></tr>
+<tr><td><code>Race Player Crossings</code></td><td>플레이어가 코스 기준 지점을 통과한 횟수를 기록합니다.</td></tr>
+<tr><td><code>Race Current Position</code></td><td>현재 계산된 플레이어 순위입니다.</td></tr>
+<tr><td><code>Race Last Shown Position</code></td><td>마지막으로 화면에 표시한 순위입니다.</td></tr>
+<tr><td><code>Highway Mode</code></td><td>고속도로 주행 모드 여부를 나타냅니다.</td></tr>
+</tbody></table></div>
+<h3>VR 템플릿 관련 항목</h3>
+<p class="small">다음 항목은 VR 템플릿의 텔레포트 및 회전 기능과 관련됩니다. 현재 바이크 조작에서의 사용 여부는 블루프린트 그래프 확인이 필요합니다.</p>
+<div class="wrap"><table><thead><tr><th>변수</th><th>설명</th></tr></thead><tbody>
+<tr><td><code>Projected Teleport Location</code></td><td>텔레포트 목표 위치로 계산된 좌표입니다.</td></tr>
+<tr><td><code>Valid Teleport Location</code></td><td>계산된 텔레포트 위치의 유효 여부를 나타냅니다.</td></tr>
+<tr><td><code>Teleport Trace Active</code></td><td>텔레포트 목표를 찾는 궤적 검사의 활성 상태입니다.</td></tr>
+<tr><td><code>Grab Radius from Grip Position</code></td><td>컨트롤러 그립 위치를 기준으로 물체를 잡는 범위입니다. 화면에 표시된 값은 6cm입니다.</td></tr>
+<tr><td><code>Snap Turn Degrees</code></td><td>스냅 턴 한 번에 적용되는 회전 각도입니다. 화면에 표시된 값은 -45°입니다.</td></tr>
+<tr><td><code>Teleport Trace Path Positions</code></td><td>텔레포트 궤적을 표시하기 위해 계산한 경로 좌표의 배열입니다.</td></tr>
+<tr><td><code>Teleport Project Point to Navigation Query Extent</code></td><td>텔레포트 목표 지점을 이동 가능한 영역에 투영할 때 사용하는 탐색 범위입니다.</td></tr>
+</tbody></table></div>
+<p class="small">화면에 표시된 0과 체크 해제는 플레이 전 초기 상태일 수 있습니다. 잡기 범위와 스냅 턴 각도는 설정값이며, 나머지 항목의 실제 수정 가능 여부는 변수의 노출 설정과 런타임 로직에 따라 달라집니다.</p>
+</main></body></html>
+
